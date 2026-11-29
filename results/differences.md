@@ -49,3 +49,19 @@ State on 2026-11-27, all 11 benchmarks done (raw numbers in `bench_results.csv`)
 - Stalls are lower in Ocean, LU NC, LU Cont and Radix: their reduced inputs fit in the 16 kB L1 / 128 kB LLC, and memory has no delay (A9, A11).
 - Ocean beats the paper's 2-core speedup (2.05, slightly superlinear) for the same reason: each core's half of the grid fits in its own L1.
 - Cholesky, Radiosity, LU NC and FMM scale worse than the paper: with small inputs, locks and barriers are a bigger share of the run.
+
+## 5. Memory-latency sensitivity (5 extra cycles on each memory channel)
+Raw numbers: `bench_results_delay5.csv` (Radiosity 1-core still running, so its speedup is missing).
+
+| Benchmark | Speedup 0 / 5 cycles / paper | Stalls/instr 0 / 5 cycles / paper |
+|---|---|---|
+| Ocean | 2.05 / 1.76 / 1.78 | 1.66 / 2.37 / 3.05 |
+| Cholesky | 1.49 / 1.24 / 1.62 | 0.87 / 1.34 / 1.07 |
+| FFT | 1.80 / 1.57 / 1.82 | 1.48 / 2.42 / 1.50 |
+| Radix | 1.78 / 1.47 / 1.85 | 1.87 / 3.16 / 2.35 |
+| FMM | 1.53 / 1.43 / 1.89 | 0.72 / 0.78 / 0.60 |
+| Barnes, LU (both), Water (both) | unchanged (within 0.01) | unchanged (within 0.02) |
+
+- Benchmarks whose reduced data fits in cache (LU, Water, Barnes) do not change: their gap to the paper comes from input size.
+- Memory-bound ones move strongly: Ocean lands on the paper's speedup, but FFT and Radix overshoot the paper's stalls. The paper's memory is likely faster than this setting or handles requests in parallel (the testbench's `axi_delayer` serves one request at a time).
+- More memory delay lowers the 2-core speedup, because the CCU handles one coherent transaction at a time and both cores now wait longer behind each other. This supports the non-blocking CCU idea.

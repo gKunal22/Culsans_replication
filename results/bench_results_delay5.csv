@@ -1,0 +1,12 @@
+benchmark,roi_cycles_1core,roi_cycles_2core,speedup_2v1,stalls_per_instr_2core,memops_per_instr_2core,ok_1core,ok_2core
+barnes,31870387,16505107,1.931,0.643,0.408,True,True
+cholesky,31122515,25114410,1.239,1.338,0.336,True,True
+fft,3709689,2356111,1.574,2.415,0.280,True,True
+fmm,16352423,11441913,1.429,0.783,0.250,True,True
+lu_cont,1383669,757065,1.828,0.610,0.373,True,True
+lu_nc,1537329,939615,1.636,0.792,0.367,True,True
+ocean,37404318,21260228,1.759,2.370,0.321,True,True
+radiosity,,19765000,,0.560,0.364,False,True
+radix,13763713,9343591,1.473,3.155,0.216,True,True
+water_nsq,18385955,9366119,1.963,0.814,0.306,True,True
+water_sp,36971408,18471807,2.002,0.838,0.285,True,True
