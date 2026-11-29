@@ -51,7 +51,7 @@ State on 2026-11-27, all 11 benchmarks done (raw numbers in `bench_results.csv`)
 - Cholesky, Radiosity, LU NC and FMM scale worse than the paper: with small inputs, locks and barriers are a bigger share of the run.
 
 ## 5. Memory-latency sensitivity (5 extra cycles on each memory channel)
-Raw numbers: `bench_results_delay5.csv` (Radiosity 1-core still running, so its speedup is missing).
+Raw numbers: `bench_results_delay5.csv`. All 11 benchmarks done.
 
 | Benchmark | Speedup 0 / 5 cycles / paper | Stalls/instr 0 / 5 cycles / paper |
 |---|---|---|
@@ -60,6 +60,7 @@ Raw numbers: `bench_results_delay5.csv` (Radiosity 1-core still running, so its 
 | FFT | 1.80 / 1.57 / 1.82 | 1.48 / 2.42 / 1.50 |
 | Radix | 1.78 / 1.47 / 1.85 | 1.87 / 3.16 / 2.35 |
 | FMM | 1.53 / 1.43 / 1.89 | 0.72 / 0.78 / 0.60 |
+| Radiosity | 1.73 / 1.68 / 1.95 | 0.48 / 0.56 / 0.48 |
 | Barnes, LU (both), Water (both) | unchanged (within 0.01) | unchanged (within 0.02) |
 
 - Benchmarks whose reduced data fits in cache (LU, Water, Barnes) do not change: their gap to the paper comes from input size.
