@@ -36,5 +36,5 @@ unchanged. The settings are the same as above. Raw output: `fpga_synth_nb_summar
 - It does not cost twice the area, although there are two engines. The removed `ace_mux` pays for part of the
   second engine. Most of the FF growth is the second engine's request and snoop-data holders, plus the per-core
   spill registers.
-- Worst setup slack at 50 MHz is +0.001 ns, the same as the original. The critical path is outside the CCU,
-  so timing is unchanged.
+- Worst setup slack at 50 MHz is +0.001 ns, the same as the original. The identical value suggests the critical path is outside the CCU,
+  so timing is unchanged (not checked path by path).
