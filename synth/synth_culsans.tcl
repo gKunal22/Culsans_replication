@@ -18,6 +18,8 @@
 #   vivado -mode batch -nojournal -source synth/synth_culsans.tcl                 (synthesis only)
 #   in the Vivado Tcl Shell instead: cd C:/work/culsans_replication; set argv {}; source synth/synth_culsans.tcl
 #   vivado -mode batch -nojournal -source synth/synth_culsans.tcl -tclargs impl   (+ place and route)
+#   vivado -mode batch -nojournal -source synth/synth_culsans.tcl -tclargs nb     (non-blocking CCU, rtl/nbccu;
+#     SoC part only, the cores are unchanged; results in build/fpga_nb/reports/summary.txt)
 # Results: build/fpga/reports/*.rpt and build/fpga/reports/summary.txt
 
 set repo [file normalize [file join [file dirname [info script]] ..]]
@@ -39,11 +41,14 @@ set jobs      [expr {[info exists ::env(NUMBER_OF_PROCESSORS)] ? $::env(NUMBER_O
 # a 16 GB PC runs out of memory with many parallel Vivado processes; keep it to 2
 if {$jobs > 2} { set jobs 2 }
 
-set fl  build/filelists/culsans_fpga.tcl
+# "nb": the improved, non-blocking CCU (rtl/nbccu). Only the SoC part changes, so the core run is skipped.
+set nb        [expr {[lsearch -exact $argv nb] >= 0}]
+if {$nb} { set coreonly 0; set split 1 }
+set fl  [expr {$nb ? "build/filelists/culsans_fpga_nb.tcl" : "build/filelists/culsans_fpga.tcl"}]
 if {![file exists $fl]} {
   error "$fl not found. Run 'make setup' in Ubuntu (WSL) in the repo root first."
 }
-set out  [file normalize build/fpga]
+set out  [file normalize [expr {$nb ? "build/fpga_nb" : "build/fpga"}]]
 set rpt  $out/reports
 file mkdir $rpt
 
@@ -53,7 +58,7 @@ set ip_src    culsans/fpga/xilinx
 
 create_project culsans $out/proj -part $part -force
 # keep synthesized IPs outside the project so a rerun reuses them
-catch {config_ip_cache -use_cache_location $out/ip_cache}
+catch {config_ip_cache -use_cache_location [file normalize build/fpga/ip_cache]}
 if {[catch {set_property board_part $board [current_project]} err]} {
   puts "NOTE: board files for $board not installed; using part $part only."
 }
@@ -231,7 +236,7 @@ if {$do_impl} {
 }
 
 # ---- split mode: one core on its own, same parameters as in culsans_xilinx ---------------------
-if {$split} {
+if {$split && !$nb} {
   close_project
   create_project culsans_core $out/proj_core -part $part -force
   # no Xilinx IP in this project, so Vivado does not enable the XPM library on its own (tc_sram needs it)
