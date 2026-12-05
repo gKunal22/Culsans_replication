@@ -1,0 +1,5 @@
+benchmark,roi_cycles_1core,roi_cycles_2core,speedup_2v1,stalls_per_instr_2core,memops_per_instr_2core,ok_1core,ok_2core
+cholesky,,,,,,,False
+fft,,1733289,,1.483,0.280,,True
+ocean,,16166159,,1.663,0.321,,True
+radix,,6516761,,1.871,0.216,,True
