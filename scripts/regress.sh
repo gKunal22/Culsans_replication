@@ -4,8 +4,8 @@
 set -u
 dir=$(realpath "$1"); jobs=${2:-4}; maxc=${3:-5000000}
 root=$(realpath "$(dirname "$0")/..")
-sim=$root/build/verilator/Vtb_culsans
-out=$root/build/regress/$(basename "$dir")
+sim=${SIM:-$root/build/verilator/Vtb_culsans}
+out=${OUT_REGRESS:-$root/build/regress/$(basename "$dir")}
 mkdir -p "$out"
 ls "$dir"/*.hex | xargs -P "$jobs" -I{} bash -c '
   n=$(basename {} .hex); mkdir -p "'"$out"'/$n"; cd "'"$out"'/$n"
