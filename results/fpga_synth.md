@@ -20,3 +20,21 @@ black boxes, plus one core (`culsans_core_ooc`) synthesized out of context. Hier
 - The LUT total is about 1 % over the device. This is expected for a hierarchy-kept synthesis with no cross-boundary
   optimization and the cores synthesized separately (constant ports like `hart_id_i` and `boot_addr_i` are not propagated).
   The authors' flow (`authors` argument: flattened, retimed) is what fits the Genesys2 board; it needs more memory than this PC has.
+
+## Non-blocking CCU (improvement, rtl/nbccu)
+
+Run on 2026-12-05 with `synth/synth_culsans.tcl -tclargs nb`. This is the SoC part only, because the cores are
+unchanged. The settings are the same as above. Raw output: `fpga_synth_nb_summary.txt`.
+
+| Block | Original LUT | Non-blocking LUT | Change | Original FF | Non-blocking FF | Change |
+|---|---:|---:|---:|---:|---:|---:|
+| CCU (`i_ccu`) | 5,052 | 6,452 | +1,400 (+28 %) | 5,512 | 7,342 | +1,830 (+33 %) |
+| SoC without cores | 65,121 | 66,521 | +1,400 | 51,550 | 53,380 | +1,830 |
+| Whole SoC (SoC + 2 x core) | 205,925 | 207,325 | +0.7 % | 108,528 | 110,358 | +1.7 % |
+
+- The CCU's share of the whole SoC goes from 2.5 % to 3.1 % of LUTs and from 5.1 % to 6.7 % of FFs.
+- It does not cost twice the area, although there are two engines. The removed `ace_mux` pays for part of the
+  second engine. Most of the FF growth is the second engine's request and snoop-data holders, plus the per-core
+  spill registers.
+- Worst setup slack at 50 MHz is +0.001 ns, the same as the original. The critical path is outside the CCU,
+  so timing is unchanged.

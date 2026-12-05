@@ -1,0 +1,17 @@
+# post-synthesis, SoC with both cores as black boxes  2026-12-05 11:13
+block                                                            LUT        FF    BRAM   DSP
+TOTAL                                                          66521     53380    51.0     0
+i_ccu                                                           6452      7342     0.0     0
+gen_ariane[0].i_ariane                                             0         0     0.0     0
+gen_ariane[1].i_ariane                                             0         0     0.0     0
+gen_ariane[0].i_ariane/i_cva6/WB.i_cache_subsystem         (not found)
+gen_ariane[1].i_ariane/i_cva6/WB.i_cache_subsystem         (not found)
+LLC.i_axi_llc                                                  10704      4570    48.0     0
+i_axi_xbar                                                     22148     21418     0.0     0
+i_axi_riscv_atomics                                             2979      1180     0.0     0
+i_ariane_peripherals                                            7209      7444     1.0     0
+i_dm_top                                                        1235       678     0.0     0
+i_ddr                                                          13494      8634     0.0     0
+i_xlnx_axi_clock_converter_ddr                                   767      1238     0.0     0
+worst setup slack (ns): 0.001
+
