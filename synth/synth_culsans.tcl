@@ -96,6 +96,11 @@ source $fl
 # plays no part in the paper's evaluation; we drop it as the authors' KC705/VC707 builds do (A17).
 set fh [open culsans/rtl/src/culsans_xilinx.sv]; set t [read $fh]; close $fh
 regsub {(`ifdef KINTEX7\s*\.InclSPI\s*\(\s*1'b1\s*\),\s*\.InclEthernet\s*\(\s*)1'b1} $t {\11'b0} t
+if {$nb} {
+  # the debug ILA (stubbed anyway, BASIC licence) probes the original single CCU FSM, which the
+  # non-blocking CCU replaces with two engines; tie the probe to 0
+  regsub {i_ccu\.i_ccu_top\.fsm\.state_q} $t {6'b0} t
+}
 if {$split} {
   # cores become black boxes; the debug ILA's taps inside the cores are tied to 0
   regsub -all {gen_ariane\[[0-9]\]\.i_ariane\.[A-Za-z0-9_.:\[\]]+} $t {1'b0} t
