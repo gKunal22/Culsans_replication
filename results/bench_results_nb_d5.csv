@@ -1,0 +1,12 @@
+benchmark,roi_cycles_1core,roi_cycles_2core,speedup_2v1,stalls_per_instr_2core,memops_per_instr_2core,ok_1core,ok_2core
+barnes,,16298797,,0.627,0.408,,True
+cholesky,,24615886,,1.304,0.336,,True
+fft,,2257107,,2.248,0.280,,True
+fmm,,11379243,,0.779,0.250,,True
+lu_cont,,749692,,0.602,0.373,,True
+lu_nc,,929689,,0.778,0.367,,True
+ocean,,20338277,,2.260,0.321,,True
+radiosity,,19513480,,0.547,0.364,,True
+radix,,9031845,,3.037,0.216,,True
+water_nsq,,9334154,,0.808,0.306,,True
+water_sp,,18453486,,0.837,0.285,,True
