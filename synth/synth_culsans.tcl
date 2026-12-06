@@ -6,7 +6,9 @@
 #   - IPs are created in the same project instead of one project per IP (same IP settings).
 #   - The Digilent board files are optional; without them the part alone is used (A17).
 #   - The L1 D-cache is 16 kB (overlay of the imafdch config package, assumption A4).
-#   - Implementation stops after routing (no bitstream); pass "impl" to run it.
+#   - Implementation stops after routing; pass "impl" to run it, "bit" to also write the bitstream.
+#     Both need the whole SoC (full mode, well over 16 GB of memory); synth/impl_blocks.tcl places and
+#     routes the CCU, the non-blocking CCU or one core on their own, which fits a 16 GB PC.
 #   - Default synthesis keeps the hierarchy and skips retiming (much faster, exact per-block numbers);
 #     pass "authors" for their flattened + retiming run.
 #   - Default is "split" mode: the whole SoC needs more memory than a 16 GB PC has, so the SoC is
@@ -17,7 +19,7 @@
 # Run (Windows cmd or Vivado Tcl shell, from the repo root):
 #   vivado -mode batch -nojournal -source synth/synth_culsans.tcl                 (synthesis only)
 #   in the Vivado Tcl Shell instead: cd C:/work/culsans_replication; set argv {}; source synth/synth_culsans.tcl
-#   vivado -mode batch -nojournal -source synth/synth_culsans.tcl -tclargs impl   (+ place and route)
+#   vivado -mode batch -nojournal -source synth/synth_culsans.tcl -tclargs impl   (+ place and route, full SoC, >16 GB)
 #   vivado -mode batch -nojournal -source synth/synth_culsans.tcl -tclargs nb     (non-blocking CCU, rtl/nbccu;
 #     SoC part only, the cores are unchanged; results in build/fpga_nb/reports/summary.txt)
 # Results: build/fpga/reports/*.rpt and build/fpga/reports/summary.txt
@@ -44,6 +46,12 @@ if {$jobs > 2} { set jobs 2 }
 # "nb": the improved, non-blocking CCU (rtl/nbccu). Only the SoC part changes, so the core run is skipped.
 set nb        [expr {[lsearch -exact $argv nb] >= 0}]
 if {$nb} { set coreonly 0; set split 1 }
+# "bit" = implementation plus bitstream. "impl"/"bit" place and route the whole SoC, so they always run in
+# full mode (black-box cores cannot be implemented) and need a machine with well over 16 GB of memory.
+# For a 16 GB PC, use synth/impl_blocks.tcl (CCU, non-blocking CCU or one core out of context).
+set do_bit    [expr {[lsearch -exact $argv bit] >= 0}]
+if {$do_bit} { set do_impl 1 }
+if {$do_impl} { set split 0; set coreonly 0 }
 set fl  [expr {$nb ? "build/filelists/culsans_fpga_nb.tcl" : "build/filelists/culsans_fpga.tcl"}]
 if {![file exists $fl]} {
   error "$fl not found. Run 'make setup' in Ubuntu (WSL) in the repo root first."
@@ -141,7 +149,8 @@ update_compile_order -fileset sources_1
 # ---- synthesis (authors: default strategy + retiming) ------------------------------------------
 if {$authors} {
   set_property STEPS.SYNTH_DESIGN.ARGS.RETIMING true [get_runs synth_1]
-} else {
+} elseif {!$do_impl} {
+  # implementation keeps Vivado's default (flatten rebuilt): the kept hierarchy is about 1 % over the device
   set_property STEPS.SYNTH_DESIGN.ARGS.FLATTEN_HIERARCHY none [get_runs synth_1]
 }
 # IPs first, one at a time, each retried once (a parallel IP run can die when memory is short)
@@ -227,7 +236,7 @@ if {$do_impl} {
   set_property STEPS.OPT_DESIGN.ARGS.DIRECTIVE RuntimeOptimized      [get_runs impl_1]
   set_property STEPS.POST_PLACE_POWER_OPT_DESIGN.IS_ENABLED false    [get_runs impl_1]
   set_property STEPS.POWER_OPT_DESIGN.IS_ENABLED false               [get_runs impl_1]
-  launch_runs impl_1 -to_step route_design -jobs $jobs
+  launch_runs impl_1 -to_step [expr {$do_bit ? "write_bitstream" : "route_design"}] -jobs $jobs
   wait_on_run impl_1
   open_run impl_1
   reports impl

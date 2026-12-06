@@ -61,9 +61,25 @@ vivado -mode batch -nojournal -source synth/synth_culsans.tcl
 
 This creates the authors' Xilinx IPs (clock generator, DDR3 controller, AXI converters, GPIO, SPI, ILA),
 reads the FPGA file list (`build/filelists/culsans_fpga.tcl`) and synthesizes `culsans_xilinx` for the
-Genesys 2 part (xc7k325tffg900-2) at the authors' 50 MHz. Add `-tclargs impl` to also place and route
-(no bitstream), and `authors` to use their exact synthesis settings (flattened netlist with retiming; can take many hours on a PC). Reports land in `build/fpga/reports/`; `summary.txt` lists LUT/FF/BRAM/DSP for the CCU,
+Genesys 2 part (xc7k325tffg900-2) at the authors' 50 MHz. Add `authors` to use their exact synthesis settings (flattened netlist with retiming; can take many hours on a PC). Reports land in `build/fpga/reports/`; `summary.txt` lists LUT/FF/BRAM/DSP for the CCU,
 each core, the caches, the LLC and the crossbar. By default the SoC is synthesized with the two cores as black boxes and then one core on its own, because the whole SoC needs more memory than a 16 GB PC has; `summary.txt` lists both parts (SoC total = rest + 2 x core). Add `-tclargs full` for one run of everything on a larger machine. Expect 1 to 3 hours.
+
+Add `-tclargs nb` for the same run with our non-blocking CCU (`rtl/nbccu`); its results go to `build/fpga_nb/`.
+
+## Implement (place and route) in Vivado (Windows)
+
+On a 16 GB PC, place and route the blocks on their own, out of context, on the same part and clock:
+
+```
+vivado -mode batch -nojournal -source synth/impl_blocks.tcl                 (authors' CCU and our non-blocking CCU)
+vivado -mode batch -nojournal -source synth/impl_blocks.tcl -tclargs core   (one CVA6 core, 1 to 2 hours)
+```
+
+Results are in `build/impl/summary.txt` (LUT, FF, BRAM, DSP and worst setup/hold slack, after synthesis and after
+routing), plus reports and a routed checkpoint per block in `build/impl/<block>/`.
+
+The whole SoC in one piece (`-tclargs impl` on `synth/synth_culsans.tcl`, or `bit` to also write the bitstream
+for a Genesys 2 board) needs a machine with well over 16 GB of memory; add `nb` for the non-blocking CCU.
 
 ## Simulate with Verilator (optional, faster)
 
