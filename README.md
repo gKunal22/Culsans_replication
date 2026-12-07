@@ -66,6 +66,10 @@ each core, the caches, the LLC and the crossbar. By default the SoC is synthesiz
 
 Add `-tclargs nb` for the same run with our non-blocking CCU (`rtl/nbccu`); its results go to `build/fpga_nb/`.
 
+For the whole SoC's utilization after `opt_design` on a 16 GB PC, after the runs above, run
+`vivado -mode batch -nojournal -source synth/full_util.tcl` (add `-tclargs nb` for the non-blocking CCU). It loads the
+separately synthesized core into both black boxes and writes `build/fpga[_nb]/reports/full.summary.txt`.
+
 ## Implement (place and route) in Vivado (Windows)
 
 On a 16 GB PC, place and route the blocks on their own, out of context, on the same part and clock:
