@@ -3,9 +3,9 @@
 # Split mode (synth_culsans.tcl) synthesizes the SoC with both cores as black boxes and one core
 # on its own. opt_design refuses black boxes (DRC INBB-3), so this script fills them in:
 #   1. opens the core's synthesized checkpoint (build/fpga/proj_core/.../culsans_core_ooc.dcp) and
-#      writes the netlist of its i_ariane cell to an EDIF file;
-#   2. opens the SoC's synthesized run (build/fpga/proj or build/fpga_nb/proj), loads that netlist
-#      into gen_ariane[0].i_ariane and gen_ariane[1].i_ariane (update_design -from_file);
+#      writes its i_ariane cell to its own checkpoint (build/fpga/ariane_core_cell.dcp);
+#   2. opens the SoC's synthesized run (build/fpga/proj or build/fpga_nb/proj), loads that
+#      checkpoint into gen_ariane[0].i_ariane and gen_ariane[1].i_ariane (read_checkpoint -cell);
 #   3. runs opt_design and writes the utilization of the whole SoC, total and per block.
 # Nothing is synthesized again. The core is identical in both designs, so the same core netlist
 # serves the original and the non-blocking SoC.
@@ -25,16 +25,18 @@ set place [expr {[lsearch -exact $argv place] >= 0}]
 set out   [file normalize [expr {$nb ? "build/fpga_nb" : "build/fpga"}]]
 set rpt   $out/reports
 set core_dcp [file normalize build/fpga/proj_core/culsans_core.runs/synth_1/culsans_core_ooc.dcp]
-set edf      [file normalize build/fpga/ariane_core.edf]
+set coredcp  [file normalize build/fpga/ariane_core_cell.dcp]
 foreach f [list $core_dcp $out/proj/culsans.xpr] {
   if {![file exists $f]} { error "$f not found; run synth/synth_culsans.tcl first (see the guide, Step 3)" }
 }
 set_param general.maxThreads 2
 
 # ---- 1. core netlist ------------------------------------------------------------------------------
-if {![file exists $edf] || [file mtime $edf] < [file mtime $core_dcp]} {
+# (write_edif -cell writes a folder, not a file, so the cell goes into a checkpoint instead)
+if {![file isfile $coredcp] || [file mtime $coredcp] < [file mtime $core_dcp]} {
+  file delete -force $coredcp
   open_checkpoint $core_dcp
-  write_edif -force -cell [get_cells i_ariane] $edf
+  write_checkpoint -force -cell [get_cells i_ariane] $coredcp
   close_design
 }
 
@@ -42,8 +44,9 @@ if {![file exists $edf] || [file mtime $edf] < [file mtime $core_dcp]} {
 open_project $out/proj/culsans.xpr
 open_run synth_1
 set cores [get_cells {{gen_ariane[0].i_ariane} {gen_ariane[1].i_ariane}}]
-catch {update_design -cells $cores -black_box}
-update_design -cells $cores -from_file $edf
+# both cores share one definition, so filling the first may fill the second too
+foreach c $cores { if {[get_property IS_BLACKBOX $c]} { read_checkpoint -cell $c $coredcp } }
+foreach c $cores { if {[get_property IS_BLACKBOX $c]} { error "$c is still a black box" } }
 
 # ---- 3. opt_design and reports ---------------------------------------------------------------------
 opt_design
