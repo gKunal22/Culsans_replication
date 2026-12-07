@@ -10,6 +10,7 @@ State on 2026-11-27, all 11 benchmarks done (raw numbers in `bench_results.csv`)
 | A3 | Linux-capable CVA6 | RV64GC `cv64a6_imafdc_sv39_wb` for benchmarks; `imafdch` (adds hypervisor) for FPGA, as in the authors' FPGA flow | None on the benchmarks |
 | A4 | 16 kB WB D-cache | 16 kB; 8-way and 128-bit lines are our choice (paper silent; repo default is 32 kB) | Hit rates depend on this |
 | A7 | Coherent I-cache optional | Off | None (no self-modifying code) |
+| — | CCU text (Sec. II-D): requests pipelined, only same-line requests serialized by a collision checker | Public RTL has no collision checker: one `ccu_fsm` serializes every shared request | Our measured 2-core speedups are for the public RTL; our non-blocking CCU (`rtl/nbccu`) is closer to the paper's description |
 
 ## 2. Benchmark setup
 | # | Paper | Ours | Effect on results |
